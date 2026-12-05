@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Water tank alarm: live simulation</title>
+<style>
+:root{--bg:#f6f5f1;--fg:#1f1f1d;--mut:#5f5e5a;--line:#b4b2a9;--card:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1c1a;--fg:#f1efe8;--mut:#b4b2a9;--line:#5f5e5a;--card:#2c2c2a}}
+:root[data-theme="dark"]{--bg:#1c1c1a;--fg:#f1efe8;--mut:#b4b2a9;--line:#5f5e5a;--card:#2c2c2a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
+main{max-width:640px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin:8px 0 4px}h2{font-size:17px;font-weight:500;margin:24px 0 8px}
+p{color:var(--mut);margin:4px 0 12px;font-size:15px}
+svg{width:100%;height:auto;display:block}
+.t{font:12px system-ui,sans-serif;fill:#222}.o{font:12px system-ui,sans-serif;fill:var(--fg)}.b{font:500 13px system-ui,sans-serif;fill:#222}.w{font:12px system-ui,sans-serif;fill:#fff}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:420px}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line)}th{font-weight:500}tr:last-child td{border-bottom:0}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:15px}
+.card.ok{border-color:#1D9E75}.card.hi,.card.lo{border-color:#E24B4A}.mut{color:var(--mut);font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}button{font:inherit;font-size:14px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.chips{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0 12px}.chip{border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px;background:var(--card)}
+.chip.on{border-color:#1D9E75;background:rgba(29,158,117,.18)}.chip.al{border-color:#E24B4A;background:rgba(226,75,74,.18)}
+.ring{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){.ring{animation:pl .7s linear infinite}.flow{animation:fl .6s linear infinite}.rev{animation-direction:reverse}}
+@keyframes pl{from{transform:scale(1);opacity:.9}to{transform:scale(1.9);opacity:0}}@keyframes fl{to{stroke-dashoffset:-10}}
+</style></head><body><main>
+<h1>Water tank alarm: live simulation</h1>
+<p>Change the water level and watch the breadboard respond. Current flows through the water only where a probe is wet.</p>
+<div id="st" class="card ok"><b id="stt">Normal</b><div id="sub" class="mut"></div></div>
+<div class="card"><label for="sl">Water level: <b id="lv">50%</b></label>
+<input id="sl" type="range" min="0" max="100" step="1" value="50" style="width:100%">
+<div class="btns"><button id="bf">Pump: off</button><button id="bz">Sound: off</button></div></div>
+<div class="chips"><span id="cp" class="chip"></span><span id="cH" class="chip"></span><span id="cL" class="chip"></span><span id="c1" class="chip"></span><span id="c2" class="chip"></span><span id="c3" class="chip"></span><span id="b1" class="chip"></span><span id="b2" class="chip"></span></div>
+<svg viewBox="0 0 380 665" role="img"><title>Realistic breadboard layout of the water tank alarm</title><desc>A white breadboard with three BC547 transistors, two buzzers, five colour-banded resistors and jumper wires, connected to a 9V battery and to three probes in a water tank.</desc>
+<defs>
+<pattern id="m" x="90" y="38" width="20" height="24" patternUnits="userSpaceOnUse"><rect x="8" y="10" width="4" height="4" rx="1" fill="#7d7b73"/></pattern>
+<pattern id="r1" x="30" y="38" width="25" height="24" patternUnits="userSpaceOnUse"><rect x="8" y="10" width="4" height="4" rx="1" fill="#7d7b73"/></pattern>
+<pattern id="r2" x="55" y="38" width="25" height="24" patternUnits="userSpaceOnUse"><rect x="8" y="10" width="4" height="4" rx="1" fill="#7d7b73"/></pattern>
+<path id="wa" d="M100 50H40" fill="none"/><path id="wb" d="M100 266H40" fill="none"/>
+<path id="wc" d="M100 146H65" fill="none"/><path id="wd" d="M100 362H65" fill="none"/><path id="we" d="M100 458H65" fill="none"/>
+<path id="wf" d="M120 338V410" fill="none"/><path id="wh" d="M180 194H220V40H330V140" fill="none"/>
+<path id="wl" d="M180 506H235V28H350V400" fill="none"/><path id="wp" d="M40 506V548H310V490" fill="none"/>
+</defs>
+<rect x="100" y="6" width="100" height="44" rx="4" fill="#2b2b2a"/><rect x="116" y="12" width="76" height="32" rx="2" fill="#EF9F27"/>
+<text class="b" x="154" y="29" text-anchor="middle" dominant-baseline="central">9V</text>
+<text class="w" x="108" y="21" text-anchor="middle" dominant-baseline="central">+</text><text class="w" x="108" y="37" text-anchor="middle" dominant-baseline="central">−</text>
+<circle cx="94" cy="20" r="5" fill="#c8c6bd" stroke="#777"/><circle cx="94" cy="36" r="5" fill="#c8c6bd" stroke="#777"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M94 20H40V144" stroke="#000" stroke-opacity=".35" stroke-width="5.5"/><path d="M94 20H40V144" stroke="#E24B4A" stroke-width="3.5"/><path d="M94 36H65V144" stroke="#000" stroke-opacity=".35" stroke-width="5.5"/><path d="M94 36H65V144" stroke="#185FA5" stroke-width="3.5"/></g>
+<g transform="translate(0,70)">
+<rect x="20" y="30" width="185" height="500" rx="6" fill="#fff" stroke="#b4b2a9" stroke-width="1.5"/>
+<rect x="29" y="38" width="52" height="480" fill="#f1efe8"/><line x1="32" y1="38" x2="32" y2="518" stroke="#E24B4A" stroke-width="1.5"/><line x1="78" y1="38" x2="78" y2="518" stroke="#378ADD" stroke-width="1.5"/>
+<rect x="30" y="38" width="25" height="480" fill="url(#r1)"/><rect x="55" y="38" width="25" height="480" fill="url(#r2)"/><rect x="90" y="38" width="100" height="480" fill="url(#m)"/>
+<text class="t" x="40" y="30" text-anchor="middle" style="fill:#E24B4A">+</text><text class="t" x="65" y="30" text-anchor="middle" style="fill:#185FA5">−</text>
+<text class="t" x="100" y="44" text-anchor="middle">a</text><text class="t" x="120" y="44" text-anchor="middle">b</text><text class="t" x="140" y="44" text-anchor="middle">c</text><text class="t" x="160" y="44" text-anchor="middle">d</text><text class="t" x="180" y="44" text-anchor="middle">e</text>
+<g class="t" text-anchor="end"><text x="201" y="54">1</text><text x="201" y="102">3</text><text x="201" y="126">4</text><text x="201" y="150">5</text><text x="201" y="270">10</text><text x="201" y="318">12</text><text x="201" y="342">13</text><text x="201" y="366">14</text><text x="201" y="414">16</text><text x="201" y="438">17</text><text x="201" y="462">18</text></g>
+<text class="t" x="84" y="198" text-anchor="middle">7</text><text class="t" x="84" y="510" text-anchor="middle">20</text>
+<g stroke="#b9b7ae" stroke-width="2"><path d="M160 122V138M160 178V194M120 122V126M120 142V146M160 266V282M160 322V338M160 434V450M160 490V506M120 434V438M120 454V458"/></g>
+<g fill="#E8C98E" stroke="#B38B3F" stroke-width="0.8"><rect x="154" y="138" width="12" height="40" rx="5"/><rect x="154" y="282" width="12" height="40" rx="5"/><rect x="154" y="450" width="12" height="40" rx="5"/><rect x="114" y="126" width="12" height="16" rx="4"/><rect x="114" y="438" width="12" height="16" rx="4"/></g>
+<g><rect x="154" y="144" width="12" height="4" fill="#7B3F00"/><rect x="154" y="150" width="12" height="4" fill="#111"/><rect x="154" y="156" width="12" height="4" fill="#D0312D"/><rect x="154" y="168" width="12" height="4" fill="#D4AF37"/>
+<rect x="154" y="288" width="12" height="4" fill="#7B3F00"/><rect x="154" y="294" width="12" height="4" fill="#111"/><rect x="154" y="300" width="12" height="4" fill="#E87D1E"/><rect x="154" y="312" width="12" height="4" fill="#D4AF37"/>
+<rect x="154" y="456" width="12" height="4" fill="#7B3F00"/><rect x="154" y="462" width="12" height="4" fill="#111"/><rect x="154" y="468" width="12" height="4" fill="#D0312D"/><rect x="154" y="480" width="12" height="4" fill="#D4AF37"/>
+<rect x="114" y="129" width="12" height="2.5" fill="#7B3F00"/><rect x="114" y="133" width="12" height="2.5" fill="#111"/><rect x="114" y="137" width="12" height="2.5" fill="#E8D12B"/>
+<rect x="114" y="441" width="12" height="2.5" fill="#7B3F00"/><rect x="114" y="445" width="12" height="2.5" fill="#111"/><rect x="114" y="449" width="12" height="2.5" fill="#E8D12B"/></g>
+<text class="t" x="172" y="162">R1</text><text class="t" x="92" y="138" text-anchor="middle">R2</text><text class="t" x="172" y="334">R5</text><text class="t" x="172" y="474">R3</text><text class="t" x="92" y="450" text-anchor="middle">R4</text>
+<g fill="#222"><path id="q1" d="M124 88H138A14 14 0 0 1 152 102V142A14 14 0 0 1 138 156H124Z"/><path id="q3" d="M124 300H138A14 14 0 0 1 152 314V362A14 14 0 0 1 138 374H124Z"/><path id="q2" d="M124 396H138A14 14 0 0 1 152 410V458A14 14 0 0 1 138 470H124Z"/></g>
+<g fill="#4a4a48"><rect x="124" y="88" width="4" height="68"/><rect x="124" y="300" width="4" height="74"/><rect x="124" y="396" width="4" height="74"/></g>
+<g fill="#c8c6bd" stroke="#777" stroke-width="0.6"><circle cx="140" cy="98" r="3.5"/><circle cx="140" cy="122" r="3.5"/><circle cx="140" cy="146" r="3.5"/><circle cx="140" cy="314" r="3.5"/><circle cx="140" cy="338" r="3.5"/><circle cx="140" cy="362" r="3.5"/><circle cx="140" cy="410" r="3.5"/><circle cx="140" cy="434" r="3.5"/><circle cx="140" cy="458" r="3.5"/></g>
+<g class="w" text-anchor="middle" dominant-baseline="central" style="font-size:11px"><text x="132" y="98">C</text><text x="132" y="122">B</text><text x="132" y="146">E</text><text x="132" y="314">C</text><text x="132" y="338">B</text><text x="132" y="362">E</text><text x="132" y="410">C</text><text x="132" y="434">B</text><text x="132" y="458">E</text></g>
+<g class="b" text-anchor="middle"><text x="140" y="176">Q1</text><text x="140" y="392">Q3</text><text x="140" y="488">Q2</text></g>
+<g stroke="#b9b7ae" stroke-width="2"><path d="M180 50V60M180 88V98M180 266V276M180 304V314"/></g>
+<g><circle cx="180" cy="74" r="15" fill="#1f1f1e"/><circle cx="180" cy="74" r="10" fill="none" stroke="#555"/><circle cx="180" cy="74" r="2.5" fill="#777"/><text class="w" x="170" y="63" text-anchor="middle" style="font-size:11px">+</text><circle cx="180" cy="290" r="15" fill="#1f1f1e"/><circle cx="180" cy="290" r="10" fill="none" stroke="#555"/><circle cx="180" cy="290" r="2.5" fill="#777"/><text class="w" x="170" y="279" text-anchor="middle" style="font-size:11px">+</text></g>
+<circle id="g1" class="ring" cx="180" cy="74" r="16" fill="none" stroke="#E24B4A" stroke-width="2" style="display:none"/><circle id="g2" class="ring" cx="180" cy="290" r="16" fill="none" stroke="#E24B4A" stroke-width="2" style="display:none"/><text class="t" x="154" y="76" text-anchor="end">B1</text><text class="t" x="154" y="292" text-anchor="end">B2</text>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#000" stroke-opacity=".35" stroke-width="5.5"><use href="#wa"/><use href="#wb"/><use href="#wc"/><use href="#wd"/><use href="#we"/><use href="#wf"/><use href="#wh"/><use href="#wl"/><use href="#wp"/></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"><use href="#wa" stroke="#E24B4A"/><use href="#wb" stroke="#E24B4A"/><use href="#wc" stroke="#378ADD"/><use href="#wd" stroke="#378ADD"/><use href="#we" stroke="#378ADD"/><use href="#wf" stroke="#7F77DD"/><use href="#wh" stroke="#EF9F27"/><use href="#wl" stroke="#1D9E75"/><use href="#wp" stroke="#E24B4A"/></g>
+<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 9"><g id="fH" style="display:none"><use href="#wp" class="flow"/><use href="#wh" class="flow rev"/></g><g id="fL" style="display:none"><use href="#wp" class="flow"/><use href="#wl" class="flow rev"/></g></g>
+<g fill="#c8c6bd" stroke="#777" stroke-width="0.8"><circle cx="100" cy="50" r="3"/><circle cx="40" cy="50" r="3"/><circle cx="100" cy="266" r="3"/><circle cx="40" cy="266" r="3"/><circle cx="40" cy="506" r="3"/><circle cx="100" cy="146" r="3"/><circle cx="65" cy="146" r="3"/><circle cx="100" cy="362" r="3"/><circle cx="65" cy="362" r="3"/><circle cx="100" cy="458" r="3"/><circle cx="65" cy="458" r="3"/><circle cx="120" cy="338" r="3"/><circle cx="120" cy="410" r="3"/><circle cx="180" cy="194" r="3"/><circle cx="180" cy="506" r="3"/><circle cx="40" cy="74" r="3"/><circle cx="65" cy="74" r="3"/></g>
+<rect x="244" y="54" width="122" height="8" rx="2" fill="var(--line)"/>
+<rect x="250" y="62" width="110" height="458" rx="4" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+<rect id="wt" x="251" y="270" width="108" height="249" fill="#85B7EB" fill-opacity="0.4"/>
+<path d="M251 140H359M251 400H359" stroke="var(--line)" stroke-dasharray="4 3" fill="none"/>
+<text class="o" x="256" y="134">High level</text><text class="o" x="256" y="394">Low level</text>
+<g stroke="#b9b7ae" stroke-width="3" stroke-linecap="round"><path d="M330 120V140M350 380V400M310 470V490"/></g>
+<g fill="#d3d1c7" stroke="#888" stroke-width="0.8"><circle id="tH" cx="330" cy="140" r="4"/><circle id="tL" cx="350" cy="400" r="4"/><circle cx="310" cy="490" r="4"/></g>
+<g class="o" text-anchor="end" style="font-weight:500"><text x="322" y="162">H</text><text x="340" y="422">L</text><text x="300" y="494">C</text></g>
+<text class="o" x="305" y="574" text-anchor="middle">Tank, side view</text></g></svg>
+
+<h2>What happens</h2>
+<p>Above 83% the H probe is wet, so Q1 turns on and B1 sounds. Below 26% the L probe is dry, so Q2 turns off, Q3 turns on and B2 sounds. Between the two probes both buzzers stay silent. White dots show current moving through wet probes. Switch the pump on and the level rises; switch it off and the level stays where it is. Drag the slider to set the level by hand. The buzzers are powered through the pump switch, so they only sound while the pump is on and go silent when it is off. Tap the sound button to hear them.</p>
+<script>
+var $=function(i){return document.getElementById(i)},lv=50,pump=false,dr=false,snd=false,tone=0,tm,au,HT=83,LT=26;
+function sh(i,o){$(i).style.display=o?'':'none'}
+function chip(i,t,c){var e=$(i);e.textContent=t;e.className='chip '+(c||'')}
+function glow(i,o){$(i).setAttribute('stroke',o?'#1D9E75':'none');$(i).setAttribute('stroke-width',3)}
+function render(){
+var h=457*lv/100;$('wt').setAttribute('y',519-h);$('wt').setAttribute('height',h);
+var H=lv>=HT,L=lv>=LT,q1=H,q2=L,q3=!L;
+sh('fH',H);sh('fL',L);glow('q1',q1);glow('q2',q2);glow('q3',q3);sh('g1',q1&&pump);sh('g2',q3&&pump);
+$('tH').setAttribute('fill',H?'#EF9F27':'#d3d1c7');$('tL').setAttribute('fill',L?'#1D9E75':'#d3d1c7');
+chip('cp','Pump: '+(pump?'ON':'OFF'),pump?'on':'');chip('cH','Probe H: '+(H?'wet':'dry'),H?'on':'');chip('cL','Probe L: '+(L?'wet':'dry'),L?'on':'');
+chip('c1','Q1: '+(q1?'ON':'off'),q1?'on':'');chip('c2','Q2: '+(q2?'ON':'off'),q2?'on':'');chip('c3','Q3: '+(q3?'ON':'off'),q3?'on':'');
+chip('b1','B1 high alarm: '+(q1&&pump?'SOUNDING':(q1?'muted (pump off)':'silent')),q1&&pump?'al':'');chip('b2','B2 low alarm: '+(q3&&pump?'SOUNDING':(q3?'muted (pump off)':'silent')),q3&&pump?'al':'');
+var c=$('st');
+if(H){c.className='card hi';$('stt').textContent='Tank full: high-level alarm';$('sub').textContent=pump?'H probe is wet, Q1 is on, B1 is sounding. Switch the pump off.':'H probe is wet and Q1 is on, but B1 is muted because the pump is off.'}
+else if(!L){c.className='card lo';$('stt').textContent='Tank low: low-level alarm';$('sub').textContent=pump?'L probe is dry, Q2 is off, Q3 is on, B2 is sounding while the pump refills.':'L probe is dry and Q3 is on, but B2 is muted because the pump is off.'}
+else{c.className='card ok';$('stt').textContent='Normal level';$('sub').textContent='Both probes agree with the level, so no buzzer sounds.'}
+tone=!pump?0:(H?880:(!L?440:0));$('lv').textContent=Math.round(lv)+'%';$('sl').value=lv}
+function set(v){lv=Math.max(0,Math.min(100,v));render()}
+setInterval(function(){if(pump)set(lv+0.5)},50);
+$('sl').oninput=function(){set(+this.value)};
+$('bf').onclick=function(){pump=!pump;this.textContent='Pump: '+(pump?'on':'off');render()};
+$('bz').onclick=function(){snd=!snd;this.textContent='Sound: '+(snd?'on':'off')};
+setInterval(function(){if(!snd||!tone)return;try{au=au||new (window.AudioContext||window.webkitAudioContext)();var o=au.createOscillator(),g=au.createGain();o.type='square';o.frequency.value=tone;g.gain.value=.04;o.connect(g);g.connect(au.destination);o.start();o.stop(au.currentTime+.15)}catch(e){}},500);
+render();
+</script>
+</main></body></html>
